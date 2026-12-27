@@ -6,7 +6,7 @@
 *{box-sizing:border-box}
 body{margin:auto;width:min(91%,1280px);background:var(--paper);color:var(--ink);font:500 16px/1.55 Manrope,sans-serif;font-variant-numeric:tabular-nums}
 button,a,input{font:inherit;color:inherit;cursor:pointer;background:none;text-decoration:none;border:0;padding:0}
-button,a{transition:color .18s ease,background-color .18s ease;font-weight:600}
+button,a{transition:color .18s ease,background-color .18s ease,scale .14s ease;font-weight:600;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid #d78032;outline-offset:2px}
 header,nav,.actions,.row,.filters,#tabs,.logo,.cta,.actions button,.hours,.eyebrow,.filters label,fieldset label,.counter{display:flex;align-items:center;gap:12px}
 header,.row,.filters{justify-content:space-between}
@@ -42,9 +42,15 @@ h2{font-size:clamp(38px,4vw,58px)}
 .filters{margin:25px 0 28px}
 #tabs{gap:6px}
 #tabs button{white-space:nowrap;border:1px solid var(--line);padding:0 18px}
-#tabs button:hover,#qr:hover,.counter button:hover{background:#e4decc;color:var(--ink)}
-.filters label{width:240px;justify-content:flex-start}
-input[type=search]{width:100%;min-width:0;cursor:text}
+@media(hover:hover) and (pointer:fine){
+ #tabs button[aria-pressed=false]:hover,#qr:hover,.counter button:hover{background:#e4decc;color:var(--ink)}
+}
+.filters label{width:240px;justify-content:flex-start;cursor:text;-webkit-tap-highlight-color:transparent}
+.filters label:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+input[type=search]{flex:1;min-width:0;height:100%;font-size:16px;cursor:text;outline:none;appearance:none}
+@media(forced-colors:active){.filters label:focus-within{outline:2px solid Highlight}}
+body.static .actions,body.static .filters,body.static #contacts p:has(#footqr),body:not(.static) #preview{display:none}
+#preview a{text-decoration:underline;text-underline-offset:3px}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:36px 22px}
 .empty{grid-column:1/-1}
 .item{text-align:left;display:flex;flex-direction:column;align-items:stretch}
@@ -53,7 +59,10 @@ input[type=search]{width:100%;min-width:0;cursor:text}
 small{display:block;color:#64685e;font-size:14px;margin:7px 0}
 .item .row{margin-top:auto;font-size:19px}
 .item i,.counter button,#close{display:grid;place-items:center;background:#ebe6d7;border-radius:50%;width:42px;height:42px}
-.item:hover i{background:var(--ink);color:white}
+.item:active i,.item:focus-visible i{background:var(--ink);color:white}
+@media(hover:hover) and (pointer:fine){
+ .item:hover i{background:var(--ink);color:white}
+}
 #about{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:45px 0;border-block:1px solid var(--line)}
 #about img{width:100%;border-radius:20px}
 #about p{max-width:45ch}
@@ -61,7 +70,8 @@ footer{padding:50px 0}
 dialog{padding:0;border:none;border-radius:24px;width:min(450px,94%);background:var(--paper);color:inherit;max-height:90dvh}
 dialog::backdrop{background:#101a14aa}
 body:has(dialog[open]){overflow:hidden}
-#close{position:absolute;right:15px;top:15px;background:var(--paper);border:1px solid var(--line)}
+#content{max-height:inherit;overflow-y:auto;overscroll-behavior:contain}
+#close{position:absolute;right:15px;top:15px;z-index:1;background:var(--paper);border:1px solid var(--line)}
 #content>img{width:100%;height:min(220px,27dvh);object-fit:cover}
 dialog section{padding:30px 24px}
 dialog h2{font-size:32px;padding-right:35px}
@@ -112,7 +122,8 @@ article img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
  .cta{height:46px;font-size:15px;padding:0 19px;gap:12px}
  #menu{margin:32px 0 44px}
  .filters{margin:16px 0;gap:12px}
- #tabs{overflow:auto;scrollbar-width:none;padding:3px;max-width:100%}
+ #tabs{flex-wrap:wrap;width:100%}
+ #tabs button{flex:1;padding:0 11px}
  #tabs button,.filters label{height:42px;font-size:14px}
  #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 13px}
  .item img{aspect-ratio:1.1;border-radius:12px;margin-bottom:10px}
@@ -123,13 +134,52 @@ article img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
  #about img{margin-bottom:20px}
  #reset{font-size:13px;max-width:90px}
 }
+@keyframes rise{
+ from{opacity:0;transform:translateY(10px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes draw{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:no-preference){
+ button:active,.cta:active{scale:.97}
+ .hero h1{animation:rise .44s ease-out}
+ .hero em svg{transform-origin:left;animation:draw .52s .2s ease-out backwards}
+ .hero p,.hero .cta{animation:rise .4s .1s ease-out backwards}
+ nav.open{animation:rise .18s ease-out}
+ .item i,.item img{transition:transform .22s ease,background-color .16s ease,color .16s ease}
+ .item:active img{transform:scale(.98)}
+ @media(hover:hover) and (pointer:fine){
+  .item:hover img{transform:translateY(-4px)}
+  .item:hover i{transform:rotate(90deg)}
+ }
+ #grid.filtered .item{animation:rise .24s ease-out backwards}
+ #grid.filtered .item:nth-child(2){animation-delay:35ms}
+ #grid.filtered .item:nth-child(3){animation-delay:70ms}
+ #grid.filtered .item:nth-child(n+4){animation-delay:105ms}
+ dialog{
+  opacity:0;transform:translateY(18px) scale(.985);
+  transition:opacity .17s ease,transform .22s ease-out,display .22s allow-discrete,overlay .22s allow-discrete;
+ }
+ dialog::backdrop{
+  opacity:0;
+  transition:opacity .2s ease,display .22s allow-discrete,overlay .22s allow-discrete;
+ }
+ dialog[open]{transform:none;opacity:1}
+ dialog[open]::backdrop{opacity:1}
+ @starting-style{
+  dialog[open]{opacity:0;transform:translateY(18px) scale(.985)}
+  dialog[open]::backdrop{opacity:0}
+ }
+ #content .added{animation:rise .22s ease-out}
+}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none}}
 
 @media(max-width:700px){
- #tabs{flex-wrap:wrap;overflow:visible;padding:0;gap:6px}
- #tabs button{padding:0 11px}
  .hours{display:flex;left:170px;bottom:calc(clamp(155px,47vw,250px) + 33px);font-size:12px;gap:5px}
  .hours svg{width:16px}
+}
+@media(max-width:475px){
+ #tabs button:nth-child(n+4){flex-basis:40%}
+ #tabs button{padding:0 8px}
 }
 @media(max-width:356px){.hours{display:none}}
 @media(max-width:880px){

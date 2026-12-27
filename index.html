@@ -8,7 +8,7 @@
 <meta name="description" content="Меню кав’ярні Плин у Львові. Оберіть каву, випічку та десерти й зберіть свій кошик. Демонстраційний сайт.">
 <script defer src="app.js"></script>
 </head>
-<body>
+<body class="static">
 <header>
 <a class="logo" href="#home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 19h32c0 14-6 20-16 20S4 33 4 19M35 21c14-6 11 11-3 10M4 42h32M13 14C8 9 19 8 15 3M22 14C17 9 28 8 24 3M30 14c-3-4 5-5 3-9"/></svg>Плин</a>
 <nav><a href="#menu">Меню</a><a href="#about">Про нас</a><a href="#contacts">Контакти</a></nav>
@@ -25,7 +25,57 @@
 <section id="menu">
 <div class="row"><h2>Наше меню</h2><button id="reset" hidden>Скинути фільтри</button></div>
 <div class="filters"><div id="tabs"></div><label><i data-icon="search"></i><input type="search" placeholder="Пошук у меню" aria-label="Пошук у меню"></label></div>
-<div id="grid" aria-live="polite"></div>
+<p id="preview">Для пошуку й кошика відкрийте <a href="https://chbvskdev.github.io/plyn/#menu">меню в браузері</a>.</p>
+<div id="grid" aria-live="polite">
+<div class="item" data-cat="1" data-milk="1" data-desc="Подвійний еспресо й щільна молочна пінка">
+ <img src="assets/23.jpg" alt=""><span class="name">Капучино</span>
+ <small>180 мл / 250 мл</small><span class="row">85 ₴</span>
+</div>
+<div class="item" data-cat="3" data-milk="0" data-desc="Листкове тісто, мигдалевий крем і цукрова пудра">
+ <img src="assets/12.jpg" alt=""><span class="name">Мигдалевий круасан</span>
+ <small>110 г</small><span class="row">105 ₴</span>
+</div>
+<div class="item" data-cat="2" data-milk="1" data-desc="Еспресо, холодне молоко й багато льоду">
+ <img src="assets/5.jpg" alt=""><span class="name">Айс-лате</span>
+ <small>300 мл / 400 мл</small><span class="row">95 ₴</span>
+</div>
+<div class="item" data-cat="4" data-milk="0" data-desc="Ванільний бісквіт, вершковий крем і свіжа малина">
+ <img src="assets/15.jpg" alt=""><span class="name">Малиновий торт</span>
+ <small>140 г</small><span class="row">135 ₴</span>
+</div>
+<div class="item" data-cat="1" data-milk="0" data-desc="Зерно з Бразилії зі смаком горіха та какао">
+ <img src="assets/4.jpg" alt=""><span class="name">Еспресо</span>
+ <small>30 мл / 60 мл</small><span class="row">60 ₴</span>
+</div>
+<div class="item" data-cat="1" data-milk="1" data-desc="Японська матча зі збитим молоком">
+ <img src="assets/7.jpg" alt=""><span class="name">Матча-лате</span>
+ <small>250 мл / 350 мл</small><span class="row">105 ₴</span>
+</div>
+<div class="item" data-cat="2" data-milk="0" data-desc="Кава на льоду з вершками та карамеллю">
+ <img src="assets/8.jpg" alt=""><span class="name">Айс-кава з вершками</span>
+ <small>300 мл</small><span class="row">100 ₴</span>
+</div>
+<div class="item" data-cat="3" data-milk="0" data-desc="М’яке печиво з краплями темного шоколаду">
+ <img src="assets/28.jpg" alt=""><span class="name">Шоколадне печиво</span>
+ <small>80 г</small><span class="row">65 ₴</span>
+</div>
+<div class="item" data-cat="1" data-milk="0" data-desc="Заварюємо невеликими порціями. Про зерно запитайте баристу">
+ <img src="assets/6.jpg" alt=""><span class="name">Фільтр дня</span>
+ <small>200 мл / 300 мл</small><span class="row">75 ₴</span>
+</div>
+<div class="item" data-cat="4" data-milk="0" data-desc="Темний шоколад і дрібка морської солі">
+ <img src="assets/29.jpg" alt=""><span class="name">Брауні</span>
+ <small>90 г</small><span class="row">95 ₴</span>
+</div>
+<div class="item" data-cat="2" data-milk="0" data-desc="Манго, банан і апельсиновий сік">
+ <img src="assets/24.jpg" alt=""><span class="name">Манговий смузі</span>
+ <small>350 мл</small><span class="row">120 ₴</span>
+</div>
+<div class="item" data-cat="1" data-milk="1" data-desc="М’яка кава з тонким шаром молочної піни">
+ <img src="assets/2.jpg" alt=""><span class="name">Лате</span>
+ <small>250 мл / 350 мл</small><span class="row">90 ₴</span>
+</div>
+</div>
 </section>
 <section id="about"><img src="assets/16.jpg" alt="Затишна зала кав’ярні"><div><h2>Про Плин</h2><p>У «Плині» за вікном можна стежити за трамваями, а за стійкою — як бариста малює молоком на каві. Якщо поспішаєте на свій трамвай, зробимо каву з собою.</p><p>Оберіть напій, додайте улюблене молоко й покажіть свій вибір баристі.</p></div></section>
 </main>

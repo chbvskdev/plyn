@@ -11,43 +11,44 @@ const paths = {
 const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[key]+'"/></svg>';
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon));
 const categories=['Усе','Кава','Холодні напої','Випічка','Десерти'];
-// Назва, фото, категорія, ціна, порції, вибір молока, опис
-const items=[
- ['Капучино',23,1,85,['180 мл','250 мл'],true,'Подвійний еспресо й щільна молочна пінка'],
- ['Мигдалевий круасан',12,3,105,['110 г'],false,'Листкове тісто, мигдалевий крем і цукрова пудра'],
- ['Айс-лате',5,2,95,['300 мл','400 мл'],true,'Еспресо, холодне молоко й багато льоду'],
- ['Малиновий торт',15,4,135,['140 г'],false,'Ванільний бісквіт, вершковий крем і свіжа малина'],
- ['Еспресо',4,1,60,['30 мл','60 мл'],false,'Зерно з Бразилії зі смаком горіха та какао'],
- ['Матча-лате',7,1,105,['250 мл','350 мл'],true,'Японська матча зі збитим молоком'],
- ['Айс-кава з вершками',8,2,100,['300 мл'],false,'Кава на льоду з вершками та карамеллю'],
- ['Шоколадне печиво',28,3,65,['80 г'],false,'М’яке печиво з краплями темного шоколаду'],
- ['Фільтр дня',6,1,75,['200 мл','300 мл'],false,'Заварюємо невеликими порціями. Про зерно запитайте баристу'],
- ['Брауні',29,4,95,['90 г'],false,'Темний шоколад і дрібка морської солі'],
- ['Манговий смузі',24,2,120,['350 мл'],false,'Манго, банан і апельсиновий сік'],
- ['Лате',2,1,90,['250 мл','350 мл'],true,'М’яка кава з тонким шаром молочної піни']
-].map(([name,pic,cat,price,sizes,milk,desc])=>({name,pic,cat,price,sizes,milk,desc}));
+// The initial cards also work in previews that block scripts.
+const items=Array.from(document.querySelectorAll('#grid .item'),card=>({
+ name:card.querySelector('.name').textContent,
+ pic:card.querySelector('img').getAttribute('src'),
+ cat:Number(card.dataset.cat),
+ price:parseInt(card.querySelector('.row').textContent,10),
+ sizes:card.querySelector('small').textContent.split(' / '),
+ milk:card.dataset.milk==='1',
+ desc:card.dataset.desc
+}));
 const milkTypes=['Коров’яче','Вівсяне','Безлактозне'];
 const money=n=>n+' ₴';
-const photo=x=>'<img src="assets/'+x.pic+'.jpg" alt="">';
+const photo=x=>'<img src="'+x.pic+'" alt="">';
 let category=0;
 const search=$('input[type=search]');
-function render(){
+function render(animate=false){
+ $('#grid').classList.toggle('filtered',animate);
  const q=search.value.trim().toLowerCase();
  $('#reset').hidden=!category&&!q;
  $('#tabs').innerHTML=categories.map((name,i)=>`<button data-cat="${i}" aria-pressed="${i===category}">${name}</button>`).join('');
  $('#grid').innerHTML=items.map((x,i)=>category&&x.cat!==category||!x.name.toLowerCase().includes(q)?'':
  `<button class="item" data-item="${i}">${photo(x)}<span class="name">${x.name}</span><small>${x.sizes.join(' / ')}</small><span class="row">${money(x.price)}<i>${icon('plus')}</i></span></button>`).join('')||'<p class="empty">У цій категорії нічого не знайшли. Спробуйте іншу назву або скиньте фільтри.</p>';
 }
-$('#tabs').onclick=e=>{if(e.target.dataset.cat){category=+e.target.dataset.cat;render();$('#tabs [aria-pressed=true]').focus({preventScroll:true})}};
-search.oninput=render;
-$('#reset').onclick=()=>{category=0;search.value='';render()};
+$('#tabs').onclick=e=>{
+ if(!e.target.dataset.cat || category===+e.target.dataset.cat)return;
+ category=+e.target.dataset.cat;
+ render(true);
+ $('#tabs [aria-pressed=true]').focus({preventScroll:true});
+};
+search.oninput=()=>render();
+$('#reset').onclick=()=>{category=0;search.value='';render(true)};
 const dialog=$('dialog'), content=$('#content');
 $('#close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 function openPanel(html){
  content.innerHTML=html;
  if(!dialog.open)dialog.showModal();
- dialog.scrollTop=0;
+ content.scrollTop=0;
 }
 let cart={};
 try{cart=JSON.parse(localStorage.plyn||'{}')}catch{}
@@ -64,7 +65,13 @@ function choose(id){
  function refresh(){
   const s=+($('[name=size]:checked')?.value||0),m=+($('[name=milk]:checked')?.value||0);
   $('#add').textContent='Додати в кошик · '+money(price(id,s,m));
-  $('#add').onclick=()=>{const k=[id,s,m].join('-');cart[k]=(cart[k]||0)+1;update();showCart()};
+  $('#add').onclick=()=>{
+   const k=[id,s,m].join('-');
+   cart[k]=(cart[k]||0)+1;
+   update();
+   showCart();
+   content.querySelector('section').classList.add('added');
+  };
  }
  content.onchange=refresh;refresh();
 }
@@ -97,3 +104,4 @@ function navigation(open){$('nav').classList.toggle('open',open);$('#toggle').se
 $('#toggle').onclick=()=>navigation(!$('nav').classList.contains('open'));
 $('nav').onclick=()=>navigation(false);
 render();update();
+document.body.classList.remove('static');
